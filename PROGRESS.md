@@ -14,7 +14,7 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 ### Stage 0: Setup and learning the agent loop
 - [ ] Create repo `eas510-project2-akbehal2`, add `.gitignore`, required folder structure, first commit
 - [ ] Python environment, `anthropic` installed, API key in `.env`
-- [ ] One API call (print reply and token usage)
+- [x] One API call (print reply and token usage)
 - [ ] One tool round trip by hand
 - [ ] Full agent loop with a step limit and error handling
 
@@ -56,3 +56,6 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 
 ## Experiment notes
 (Add dated entries here: what changed, what was run, what happened, including failed attempts.)
+
+- Nov 23: First API call (`src/stage0_one_call.py`), model `claude-haiku-5-5`, MAX_TOKENS 16000 (raised from 1024 so thinking cannot crowd out the reply). Result: stop_reason `end_turn`, 22 input / 75 output tokens. Note for later: treat `stop_reason == "max_tokens"` as a harness error, not an agent failure.
+- Nov 23: API key file was first saved as `key.env`, which `.gitignore` did not cover. Renamed to `.env` before any commit.
