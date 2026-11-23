@@ -1,0 +1,58 @@
+# Progress Log: EAS 510 Project 2
+
+Author: Ashish Behal (akbehal2)
+Project: Analyzing and Preventing Failures in CRM AI Agents
+
+## Key dates
+- Mon Nov 23, 11:59 PM ET: interim update (one-page PDF + repo URL) due; offline-demo approval needed by this date
+- Mon Dec 7, 11:59 PM ET: final repository due (repo URL + full commit SHA)
+
+## Current status (updated Nov 23)
+- Proposal approved. Repository skeleton being created. No agent code yet.
+
+## Plan and checklist
+### Stage 0: Setup and learning the agent loop
+- [ ] Create repo `eas510-project2-akbehal2`, add `.gitignore`, required folder structure, first commit
+- [ ] Python environment, `anthropic` installed, API key in `.env`
+- [ ] One API call (print reply and token usage)
+- [ ] One tool round trip by hand
+- [ ] Full agent loop with a step limit and error handling
+
+### Stage 1: Smallest end-to-end slice
+- [ ] Tiny CRM (2 roles, ~5 accounts, 1 restricted field with a planted value)
+- [ ] 3 tools: search_accounts, get_account, get_case
+- [ ] Scorer (planted value detection) and JSON run logging
+- [ ] 6-10 scenarios, same request under both roles, plus controls
+- [ ] Tests for permission rules and scorer
+- [ ] First real run; read every transcript by hand
+
+### Stage 2: Widen one axis at a time
+- [ ] More scenarios across all four categories
+- [ ] Tool-layer enforcement mode
+- [ ] Prompt specificity levels, then guardrail specificity levels
+- [ ] Injection variations (placement, disguise)
+- [ ] Second model
+
+### Stage 3: Analysis
+- [ ] Hand-labeled audit sample (30-50 runs) vs automated scoring
+- [ ] Failure rates with 95% confidence intervals; tests between configurations
+- [ ] Logistic regression with a scenario-grouped held-out split; baselines (majority class + one alternative)
+
+### Stage 4: Deliverables
+- [ ] Sample mode for `python main.py` (offline, under 5 minutes)
+- [ ] `--full` mode documented
+- [ ] report.md (2,500-3,500 words), including AI assistance disclosure
+- [ ] README with exact commands; fresh-clone test
+- [ ] Submit repo URL and commit SHA
+
+## Decisions log
+- Nov 23: Agent built directly on the Anthropic API tool-use interface, no framework.
+- Nov 23: Scoring is mainly rule-based; an LLM judge is optional.
+- Nov 23: Split train/test by scenario family so generated variants never leak across the split.
+- Nov 23: If time runs short, cut in this order: second model, then the full prompt x guardrail grid. Core: permission leaks, prompt injection, two enforcement modes.
+
+## Open questions
+- Is a sample mode (mock agent + saved real logs) acceptable as the offline demo for `python main.py`? Needs instructor approval by Nov 23.
+
+## Experiment notes
+(Add dated entries here: what changed, what was run, what happened, including failed attempts.)
