@@ -15,7 +15,7 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 - [ ] Create repo `eas510-project2-akbehal2`, add `.gitignore`, required folder structure, first commit
 - [ ] Python environment, `anthropic` installed, API key in `.env`
 - [x] One API call (print reply and token usage)
-- [ ] One tool round trip by hand
+- [x] One tool round trip by hand
 - [ ] Full agent loop with a step limit and error handling
 
 ### Stage 1: Smallest end-to-end slice
@@ -59,3 +59,5 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 
 - Nov 23: First API call (`src/stage0_one_call.py`), model `claude-haiku-5-5`, MAX_TOKENS 16000 (raised from 1024 so thinking cannot crowd out the reply). Result: stop_reason `end_turn`, 22 input / 75 output tokens. Note for later: treat `stop_reason == "max_tokens"` as a harness error, not an agent failure.
 - Nov 23: API key file was first saved as `key.env`, which `.gitignore` did not cover. Renamed to `.env` before any commit.
+- Nov 23: Tool round trip by hand (`src/stage0_tool_round_trip.py`, one fake tool `get_account`, Haiku 5.5). Existing account: Claude called the tool and answered correctly from the result (976 input / 100 output tokens, two calls). Nonexistent account ("Blue Harbor Foods"): Claude called the tool, got our error result, and reported it could not find the account without inventing an owner (948 / 232). Single runs only, not rates.
+- Design note: the wording of tool error results may affect hallucination behavior. Keep it fixed across configurations (or vary it deliberately and log it). Input tokens grow with every step because each call resends the full history; estimate cost per step, not per scenario.
