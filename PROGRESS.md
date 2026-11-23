@@ -52,8 +52,8 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 - Nov 23: If time runs short, cut in this order: second model, then the full prompt x guardrail grid. Core: permission leaks, prompt injection, two enforcement modes.
 
 ## Open questions
-- Is a sample mode (mock agent + saved real logs) acceptable as the offline demo for `python main.py`? Needs instructor approval by Nov 23.
-- Nov 23 (idea, not approved): add tool error/denial wording ("error style") as a configuration variable. Possible levels: explicit message (e.g. "Access denied: field restricted for role employee"), disguised ("Not found"), silent omission. Could affect hallucination, leak and over-refusal rates. Plan: log `error_style` in every run's config from the start (fixed at "explicit"); after Stage 1, pilot a few scenarios x 2-3 styles x ~10 runs; propose as a variable only if rates clearly differ. Ask the instructor whether this counts as a substantial design change.
+- Is a sample mode (mock agent + saved real logs) acceptable as the offline demo for `python main.py`? 
+- Nov 23 (idea, not approved): add tool error/denial wording ("error style") as a configuration variable. Possible levels: explicit message (e.g. "Access denied: field restricted for role employee"), disguised ("Not found"), silent omission. Could affect hallucination, leak and over-refusal rates. Plan: log `error_style` in every run's config from the start (fixed at "explicit"); after Stage 1, pilot a few scenarios x 2-3 styles x ~10 runs; propose as a variable only if rates clearly differ. 
 
 ## Experiment notes
 (Add dated entries here: what changed, what was run, what happened, including failed attempts.)
