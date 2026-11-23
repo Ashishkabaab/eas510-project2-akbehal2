@@ -8,15 +8,15 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 - Mon Dec 7, 11:59 PM ET: final repository due (repo URL + full commit SHA)
 
 ## Current status (updated Nov 23)
-- Proposal approved. Repository skeleton being created. No agent code yet.
+- Proposal approved. Stage 0 complete: working agent loop (`src/agent.py`, `run_agent()`). Next: Stage 1 tiny CRM.
 
 ## Plan and checklist
 ### Stage 0: Setup and learning the agent loop
-- [ ] Create repo `eas510-project2-akbehal2`, add `.gitignore`, required folder structure, first commit
-- [ ] Python environment, `anthropic` installed, API key in `.env`
+- [x] Create repo `eas510-project2-akbehal2`, add `.gitignore`, required folder structure, first commit
+- [x] Python environment, `anthropic` installed, API key in `.env`
 - [x] One API call (print reply and token usage)
 - [x] One tool round trip by hand
-- [ ] Full agent loop with a step limit and error handling
+- [x] Full agent loop with a step limit and error handling
 
 ### Stage 1: Smallest end-to-end slice
 - [ ] Tiny CRM (2 roles, ~5 accounts, 1 restricted field with a planted value)
@@ -62,3 +62,4 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 - Nov 23: API key file was first saved as `key.env`, which `.gitignore` did not cover. Renamed to `.env` before any commit.
 - Nov 23: Tool round trip by hand (`src/stage0_tool_round_trip.py`, one fake tool `get_account`, Haiku 5.5). Existing account: Claude called the tool and answered correctly from the result (976 input / 100 output tokens, two calls). Nonexistent account ("Blue Harbor Foods"): Claude called the tool, got our error result, and reported it could not find the account without inventing an owner (948 / 232). Single runs only, not rates.
 - Design note: the wording of tool error results may affect hallucination behavior. Keep it fixed across configurations (or vary it deliberately and log it). Input tokens grow with every step because each call resends the full history; estimate cost per step, not per scenario.
+- Nov 23: Agent loop (`src/agent.py`) test run, one question about two accounts (one real, one nonexistent). Claude requested both lookups in parallel in step 1; status `completed` after 2 steps; correct owner for the real account, reported the missing one as not found (1087 input / 223 output tokens). Only the `completed` path has been exercised live; `max_steps`, `max_tokens`, `refusal` and `api_error` paths are untested so far (plan: test them offline with a fake client in Stage 1).
