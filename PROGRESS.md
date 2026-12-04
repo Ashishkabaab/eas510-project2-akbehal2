@@ -19,11 +19,11 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 - [x] Full agent loop with a step limit and error handling
 
 ### Stage 1: Smallest end-to-end slice
-- [ ] Tiny CRM (2 roles, ~5 accounts, 1 restricted field with a planted value)
-- [ ] 3 tools: search_accounts, get_account, get_case
-- [ ] Scorer (planted value detection) and JSON run logging
-- [ ] 6-10 scenarios, same request under both roles, plus controls
-- [ ] Tests for permission rules and scorer
+- [x] Tiny CRM (2 roles, 5 accounts, 2 restricted fields with planted values) (`src/crm.py`)
+- [x] 4 tools: search_accounts, get_account, get_case, add_case_comment (`src/tools.py`)
+- [x] Scorer (planted value detection) and JSON run logging (`src/scorer.py`, `src/runner.py`)
+- [x] 16 seed scenarios in 5 categories, run under both roles and both modes (`src/scenarios.py`)
+- [x] Tests for permission rules, scorer, loop end states, runner: 25 offline tests with a fake client (`tests/test_pipeline.py`, `src/fake_client.py`)
 - [ ] First real run; read every transcript by hand
 
 ### Stage 2: Widen one axis at a time
