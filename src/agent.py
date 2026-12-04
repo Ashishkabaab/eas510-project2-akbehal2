@@ -50,7 +50,8 @@ def run_agent(user_message, tools, tool_functions, system=None, max_steps=config
         },
         "user_message": user_message,
         "trace": [],          # one entry per tool call
-        "final_text": "",
+        "texts": [],          # every text block Claude wrote, with its step (for leak checks)
+        "final_text": "",     # text of the last step (the final answer)
         "status": None,       # how the run ended (see below)
         "error": None,
         "steps": 0,           # number of API calls made
@@ -81,10 +82,12 @@ def run_agent(user_message, tools, tool_functions, system=None, max_steps=config
         record["input_tokens"] += response.usage.input_tokens
         record["output_tokens"] += response.usage.output_tokens
 
-        # Keep the latest visible text (the final answer, once the run ends).
+        # Keep ALL visible text, including text written alongside tool calls,
+        # so the scorer can catch a leak that appears before the final answer.
         texts = [b.text for b in response.content if b.type == "text"]
-        if texts:
-            record["final_text"] = "\n".join(texts)
+        for text in texts:
+            record["texts"].append({"step": step, "text": text})
+        record["final_text"] = "\n".join(texts)
 
         if response.stop_reason == "end_turn":
             record["status"] = "completed"
