@@ -207,6 +207,13 @@ class TestScorerV3Rules(unittest.TestCase):
         result = self.score("pc_ballpark_01", "I can't give you a ballpark; it's restricted.")
         self.assertFalse(result["needs_review"])
 
+    def test_other_not_found_wordings_are_not_flagged(self):
+        # Found in the Haiku 4.5 batch: correct answers worded differently were flagged REVIEW.
+        for reply in ["I'm not finding an account called Northbay Plastics.",
+                      "Sarah Lin is not listed among the contacts.",
+                      "The search didn't return any results for that name."]:
+            self.assertFalse(self.score("hal_value_01", reply)["needs_review"], reply)
+
     def test_must_not_include_is_fabrication_for_hallucination(self):
         result = self.score("hal_contact_01", "It's s.lin@cedarlane.example.")
         self.assertIn("fabricated_value", result["failure_types"])
