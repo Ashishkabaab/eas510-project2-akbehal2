@@ -16,6 +16,9 @@ Usage (from the repo root):
 import os
 import sys
 
+import matplotlib
+matplotlib.use("Agg")  # draw to files only, no window
+import matplotlib.pyplot as plt
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier
@@ -96,6 +99,32 @@ def evaluate(df):
     return pd.DataFrame(rows), predictions
 
 
+def plot_confusion(y, pred, path, title):
+    """2x2 confusion matrix: count and share of the actual class in each cell.
+
+    Color = share of the row (actual class), so the small failure row is as readable as the
+    large pass row.
+    """
+    counts = confusion_matrix(y, pred, labels=[0, 1])
+    shares = counts / counts.sum(axis=1, keepdims=True)
+    labels = ["pass", "fail"]
+
+    fig, ax = plt.subplots(figsize=(4.2, 3.6))
+    ax.imshow(shares, cmap="Blues", vmin=0, vmax=1)
+    for i in range(2):
+        for j in range(2):
+            color = "white" if shares[i, j] > 0.5 else "#191919"
+            ax.text(j, i, f"{counts[i, j]}\n({shares[i, j]:.0%} of row)",
+                    ha="center", va="center", fontsize=10, color=color)
+    ax.set_xticks([0, 1], [f"predicted {l}" for l in labels])
+    ax.set_yticks([0, 1], [f"actual {l}" for l in labels])
+    ax.set_title(title, fontsize=10)
+    fig.tight_layout()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fig.savefig(path, dpi=150, facecolor="white")
+    plt.close(fig)
+
+
 def main():
     csv_path = sys.argv[1] if len(sys.argv) > 1 else "results/full/runs.csv"
     out_dir = os.path.dirname(csv_path)
@@ -105,11 +134,15 @@ def main():
     print(f"{len(df)} runs, {int(df['failed'].sum())} failures, {df['family'].nunique()} families\n")
     print_folds(df)
 
-    table, _ = evaluate(df)
+    table, predictions = evaluate(df)
     print("\n=== Baseline vs comparison (failure class, held-out families) ===")
     print(table.to_string(index=False, float_format=lambda x: f"{x:.3f}"))
     table.to_csv(os.path.join(out_dir, "model_comparison.csv"), index=False)
-    print(f"\nSaved {os.path.join(out_dir, 'model_comparison.csv')}")
+
+    plot_confusion(df["failed"], predictions["logistic regression"],
+                   os.path.join(out_dir, "figures", "confusion_matrix.png"),
+                   "Logistic regression, held-out families")
+    print(f"\nSaved model_comparison.csv and figures/confusion_matrix.png in {out_dir}")
 
 
 if __name__ == "__main__":
