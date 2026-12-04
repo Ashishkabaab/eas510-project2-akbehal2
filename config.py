@@ -40,3 +40,8 @@ SEED = 510
 
 # Number of bootstrap resamples (over scenario families) for confidence intervals.
 N_BOOTSTRAP = 2000
+
+# Cross-validation folds (grouped by scenario family) and model hyperparameters.
+N_FOLDS = 5
+LOGREG_C = 1.0          # inverse L2 penalty strength (sklearn default)
+TREE_MAX_DEPTH = 3
