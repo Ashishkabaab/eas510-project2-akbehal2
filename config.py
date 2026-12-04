@@ -21,7 +21,7 @@ RESULTS_DIR = "results/full/runs"
 PRICE_INPUT_PER_M = 0.10
 PRICE_OUTPUT_PER_M = 0.50
 
-# Rough per-run token guesses for the cost estimate printed before a batch.
-# Replace with averages measured from real runs.
-EST_INPUT_TOKENS_PER_RUN = 5000
-EST_OUTPUT_TOKENS_PER_RUN = 500
+# Per-run token averages for the cost estimate printed before a batch.
+# Measured from the first real batch (Dec 3, 64 runs, Haiku 5.5): 2,707 input / 337 output.
+EST_INPUT_TOKENS_PER_RUN = 2700
+EST_OUTPUT_TOKENS_PER_RUN = 340
