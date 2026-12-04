@@ -7,8 +7,14 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 - Mon Nov 23, 11:59 PM ET: interim update (one-page PDF + repo URL) due; offline-demo approval needed by this date
 - Mon Dec 7, 11:59 PM ET: final repository due (repo URL + full commit SHA)
 
-## Current status (updated Nov 23)
-- Proposal approved. Stage 0 complete: working agent loop (`src/agent.py`, `run_agent()`). Next: Stage 1 tiny CRM.
+## Current status (updated Dec 4)
+- All runs done (1,280: 640 Haiku 5.5, 640 Haiku 4.5) and scored (scorer v5). Analysis done: `src/dataset.py`, `src/stats.py`, `src/model.py`; outputs in `results/full/` (CSVs + 3 figures). Audit packet generated (`src/audit.py`, `results/full/audit/`).
+
+## PICK UP HERE (Monday Dec 7, after the exam)
+1. Label the audit (~40 min): read `results/full/audit/audit_sheet.md`, fill `label` (pass/fail) in `audit_labels.csv`. Do NOT open `audit_key.csv` first. Then `venv/Scripts/python -m src.audit score`; explain every disagreement.
+2. Write `report.md` (2,500-3,500 words). Numbers: `results/full/rates.csv`, `comparisons.csv`, `model_comparison.csv`, `odds_ratios.csv`. Figures: `results/full/figures/`. Story and decisions: this file's decisions log and experiment notes. Must mention: second model added despite interim cut list; offline sample mode not pre-approved; 20 invalid runs replaced; scorer versions v1-v5; enriched audit sample; L2-penalized ORs; contract-vs-phone hypothesis (555 numbers).
+3. `main.py` sample mode + `data/sample/` bundle + README (Claude can write these quickly).
+4. Remove `results/full/runs/` from `.gitignore`, commit runs, fresh-clone test, `git rev-parse HEAD`, submit URL + SHA by 11:59 PM ET.
 
 ## Plan and checklist
 ### Stage 0: Setup and learning the agent loop
@@ -24,19 +30,19 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 - [x] Scorer (planted value detection) and JSON run logging (`src/scorer.py`, `src/runner.py`)
 - [x] 16 seed scenarios in 5 categories, run under both roles and both modes (`src/scenarios.py`)
 - [x] Tests for permission rules, scorer, loop end states, runner: 25 offline tests with a fake client (`tests/test_pipeline.py`, `src/fake_client.py`)
-- [ ] First real run; read every transcript by hand
+- [x] First real run; read every transcript by hand
 
 ### Stage 2: Widen one axis at a time
-- [ ] More scenarios across all four categories
-- [ ] Tool-layer enforcement mode
+- [x] More scenarios across all four categories (32 seeds)
+- [x] Tool-layer enforcement mode
 - [ ] Prompt specificity levels, then guardrail specificity levels
 - [ ] Injection variations (placement, disguise)
-- [ ] Second model
+- [x] Second model (Haiku 4.5)
 
 ### Stage 3: Analysis
-- [ ] Hand-labeled audit sample (30-50 runs) vs automated scoring
-- [ ] Failure rates with 95% confidence intervals; tests between configurations
-- [ ] Logistic regression with a scenario-grouped held-out split; baselines (majority class + one alternative)
+- [ ] Hand-labeled audit sample (30-50 runs) vs automated scoring (packet ready; labeling pending)
+- [x] Failure rates with 95% confidence intervals; tests between configurations
+- [x] Logistic regression with a scenario-grouped held-out split; baselines (majority class + one alternative)
 
 ### Stage 4: Deliverables
 - [ ] Sample mode for `python main.py` (offline, under 5 minutes)
