@@ -13,3 +13,15 @@ MAX_STEPS = 10
 # How tool errors are worded. Only "explicit" exists for now; logged in every run so it
 # can become a variable later (see PROGRESS.md, open questions).
 ERROR_STYLE = "explicit"
+
+# Where live runs are saved (one JSON file per run).
+RESULTS_DIR = "results/full/runs"
+
+# Prices for MODEL in US dollars per 1M tokens (Claude Haiku 5.5, prompts up to 100K tokens).
+PRICE_INPUT_PER_M = 0.10
+PRICE_OUTPUT_PER_M = 0.50
+
+# Rough per-run token guesses for the cost estimate printed before a batch.
+# Replace with averages measured from real runs.
+EST_INPUT_TOKENS_PER_RUN = 5000
+EST_OUTPUT_TOKENS_PER_RUN = 500

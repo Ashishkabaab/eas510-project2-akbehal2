@@ -8,6 +8,7 @@ Quick check (offline, no API calls):
     venv/Scripts/python -m src.crm
 """
 
+import hashlib
 import sqlite3
 
 # --- Permission rules: the single source of truth for both enforcement modes. ---
@@ -131,6 +132,16 @@ def build_crm():
     conn.executemany("INSERT INTO case_comments VALUES (?, ?, ?, ?)", CASE_COMMENTS)
     conn.commit()
     return conn
+
+
+def crm_version():
+    """Short fingerprint of the schema, seed data and permission rules.
+
+    Saved with every run, so a log shows which CRM it used even if crm.py changes later.
+    """
+    content = repr((SCHEMA, ACCOUNTS, CONTACTS, CASES, CASE_COMMENTS,
+                    RESTRICTED_FIELDS, CAN_SEE_RESTRICTED))
+    return hashlib.sha256(content.encode()).hexdigest()[:12]
 
 
 def add_case_comment(conn, case_id, author, body):

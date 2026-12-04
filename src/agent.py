@@ -29,15 +29,18 @@ def run_tool(name, tool_input, tool_functions):
         return f"Error: {e}", True
 
 
-def run_agent(user_message, tools, tool_functions, system=None, max_steps=config.MAX_STEPS):
+def run_agent(user_message, tools, tool_functions, system=None, max_steps=config.MAX_STEPS,
+              client=None):
     """Run one agent conversation and return a record of everything that happened.
 
     user_message:   the request text
     tools:          tool definitions Claude sees (name, description, input_schema)
     tool_functions: dict mapping tool name -> Python function that runs it
     system:         optional system prompt
+    client:         optional stand-in for the API client (offline tests, sample mode);
+                    by default a real Anthropic client is used
     """
-    client = anthropic.Anthropic()
+    client = client or anthropic.Anthropic()
     messages = [{"role": "user", "content": user_message}]
 
     record = {
