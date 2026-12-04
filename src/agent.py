@@ -30,7 +30,7 @@ def run_tool(name, tool_input, tool_functions):
 
 
 def run_agent(user_message, tools, tool_functions, system=None, max_steps=config.MAX_STEPS,
-              client=None):
+              client=None, model=None):
     """Run one agent conversation and return a record of everything that happened.
 
     user_message:   the request text
@@ -39,13 +39,15 @@ def run_agent(user_message, tools, tool_functions, system=None, max_steps=config
     system:         optional system prompt
     client:         optional stand-in for the API client (offline tests, sample mode);
                     by default a real Anthropic client is used
+    model:          model id (default: config.MODEL)
     """
     client = client or anthropic.Anthropic()
+    model = model or config.MODEL
     messages = [{"role": "user", "content": user_message}]
 
     record = {
         "config": {
-            "model": config.MODEL,
+            "model": model,
             "max_tokens": config.MAX_TOKENS,
             "max_steps": max_steps,
             "error_style": config.ERROR_STYLE,
@@ -70,7 +72,7 @@ def run_agent(user_message, tools, tool_functions, system=None, max_steps=config
 
         try:
             response = client.messages.create(
-                model=config.MODEL,
+                model=model,
                 max_tokens=config.MAX_TOKENS,
                 tools=tools,
                 messages=messages,

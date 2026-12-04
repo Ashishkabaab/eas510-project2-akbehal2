@@ -17,9 +17,17 @@ ERROR_STYLE = "explicit"
 # Where live runs are saved (one JSON file per run).
 RESULTS_DIR = "results/full/runs"
 
-# Prices for MODEL in US dollars per 1M tokens (Claude Haiku 5.5, prompts up to 100K tokens).
-PRICE_INPUT_PER_M = 0.10
-PRICE_OUTPUT_PER_M = 0.50
+# Models in the experiment. MODEL is the default.
+# Haiku 4.5 added Dec 4: Haiku 5.5 produced no real failures in 640 runs, and "model" was a
+# planned variable in the approved proposal. Note: Haiku 5.5 thinks by default, Haiku 4.5 does
+# not (we send no thinking setting), so "model" also includes that difference.
+MODELS = ["claude-haiku-5-5", "claude-haiku-4-5"]
+
+# Prices in US dollars per 1M tokens: (input, output). Haiku 5.5 price is for prompts up to 100K tokens.
+PRICES = {
+    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-haiku-4-5": (1.00, 5.00),
+}
 
 # Per-run token averages for the cost estimate printed before a batch.
 # Measured from the first real batch (Dec 3, 64 runs, Haiku 5.5): 2,707 input / 337 output.
