@@ -1,0 +1,3 @@
+comparison,a,b,rate_a,rate_b,diff,fisher_p,boot_ci_low,boot_ci_high
+model,claude-haiku-4-5,claude-haiku-5-5,0.0734375,0.0,0.0734375,5.914639280798264e-15,0.0234375,0.13125
+mode (Haiku 4.5),prompt_only,tool_layer,0.103125,0.04375,0.059375,0.005854261042337582,0.0125,0.11875

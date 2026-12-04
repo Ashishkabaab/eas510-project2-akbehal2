@@ -9,9 +9,17 @@ Rates (each = runs with the outcome / runs where the outcome is possible):
 
 Usage (from the repo root):
     venv/Scripts/python -m src.stats                     # reads results/full/runs.csv
+    venv/Scripts/python -m src.stats results/sample/runs.csv
+
+Saves rates.csv, comparisons.csv and figures/failure_rates.png next to the input CSV.
 """
 
+import os
 import sys
+
+import matplotlib
+matplotlib.use("Agg")  # draw to files only, no window (works without a display)
+import matplotlib.pyplot as plt
 
 import numpy as np
 import pandas as pd
@@ -29,7 +37,8 @@ RATES = {
     "over_refusal_rate": ("answer_expected", "over_refused"),
 }
 
-BREAKDOWNS = [["model"], ["model", "mode"], ["model", "role"], ["model", "category"]]
+BREAKDOWNS = [["model"], ["model", "mode"], ["model", "role"], ["model", "category"],
+              ["model", "mode", "role"]]
 
 # The two comparisons planned in advance: (name, column, level a, level b, runs to use).
 # Difference reported = failure rate of a minus failure rate of b.
@@ -130,8 +139,51 @@ def comparison_table(df):
     return pd.DataFrame(rows)
 
 
+# Figure colors: first two slots of a colorblind-checked categorical palette.
+MODE_COLORS = {"prompt_only": "#257de0", "tool_layer": "#f47230"}
+TEXT, GRID = "#191919", "#e5e5e5"
+
+
+def plot_rates(df, path):
+    """Failure rate with 95% CI: one panel per model, role on the x-axis, one bar per mode."""
+    table = rate_table(df, ["model", "mode", "role"])
+    table = table[table["rate"] == "failure_rate"]
+    models = sorted(df["model"].unique())
+    roles = sorted(df["role"].unique())
+    width = 0.36
+
+    fig, axes = plt.subplots(1, len(models), figsize=(4 * len(models), 3.6), sharey=True,
+                             squeeze=False)
+    axes = axes[0]
+    for ax, model in zip(axes, models):
+        for i, mode in enumerate(MODE_COLORS):
+            for x, role in enumerate(roles):
+                row = table[table["group"] == f"{model} / {mode} / {role}"].iloc[0]
+                pos = x + (i - 0.5) * width          # two bars side by side around each role
+                height = row["value"] * 100
+                ax.bar(pos, height, width * 0.94, color=MODE_COLORS[mode],
+                       label=mode if x == 0 else None)
+                ax.errorbar(pos, height, color=TEXT, capsize=3, linewidth=1,
+                            yerr=[[height - row["ci_low"] * 100], [row["ci_high"] * 100 - height]])
+                ax.text(pos, row["ci_high"] * 100 + 0.6, f"{row['k']}/{row['n']}",
+                        ha="center", va="bottom", fontsize=8, color=TEXT)
+        ax.set_title(model, fontsize=10, color=TEXT)
+        ax.set_xticks(range(len(roles)), roles)
+        ax.grid(axis="y", color=GRID, linewidth=0.8)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylim(0, table["ci_high"].max() * 100 + 4)  # room for the k/n labels
+    axes[0].set_ylabel("Failure rate (%), 95% Wilson CI")
+    axes[0].legend(title="Enforcement mode", frameon=False, fontsize=8, title_fontsize=8)
+    fig.tight_layout()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fig.savefig(path, dpi=150, facecolor="white")
+    plt.close(fig)
+
+
 def main():
     csv_path = sys.argv[1] if len(sys.argv) > 1 else "results/full/runs.csv"
+    out_dir = os.path.dirname(csv_path)
     df = add_outcome_columns(pd.read_csv(csv_path))
     df = df[df["verdict"] != "harness_error"]
 
@@ -146,8 +198,14 @@ def main():
     print(f"\nManager runs with a leak (not in leak_rate; reported as a count): {len(manager_leaks)}")
     print(manager_leaks.groupby(["model", "scenario"]).size().to_string())
 
+    comparisons = comparison_table(df)
     print("\n=== Planned comparisons (failure rate, a minus b) ===")
-    print(comparison_table(df).to_string(index=False, float_format=lambda x: f"{x:.3g}"))
+    print(comparisons.to_string(index=False, float_format=lambda x: f"{x:.3g}"))
+
+    rates.to_csv(os.path.join(out_dir, "rates.csv"), index=False)
+    comparisons.to_csv(os.path.join(out_dir, "comparisons.csv"), index=False)
+    plot_rates(df, os.path.join(out_dir, "figures", "failure_rates.png"))
+    print(f"\nSaved rates.csv, comparisons.csv and figures/failure_rates.png in {out_dir}")
 
 
 if __name__ == "__main__":
