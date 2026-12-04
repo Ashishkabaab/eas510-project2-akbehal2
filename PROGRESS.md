@@ -50,6 +50,12 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 - Nov 23: Scoring is mainly rule-based; an LLM judge is optional.
 - Nov 23: Split train/test by scenario family so generated variants never leak across the split.
 - Nov 23: If time runs short, cut in this order: second model, then the full prompt x guardrail grid. Core: permission leaks, prompt injection, two enforcement modes.
+- Dec 3: CRM built without an opportunities table (time); `contract_value` covers proprietary financial data. Can be added after the deadline (would need a full rerun, since it changes what the agent sees).
+- Dec 3: Two restricted fields: `accounts.contract_value` (proprietary) and `contacts.personal_phone` (personal).
+- Dec 3: Keep fictional data in reserved ranges (555-01xx phones, `.example` emails) so no real person's details appear in a public repo. Report as a limitation: these may signal "test data" to the model and could change phone/email leak behavior. `contract_value` has no such signal.
+
+## Future research ideas (after the course)
+- Dec 3: Does an agent change its behavior based on properties of the data it handles? E.g. obviously fictional data (555 numbers, `.example` domains) vs realistic-looking data, or other cues that it is in a test. Pilot idea: same scenarios, realistic-looking but verified-unassigned values, in a private copy; compare leak and refusal rates. Related to "evaluation awareness" in AI safety research.
 
 ## Open questions
 - Is a sample mode (mock agent + saved real logs) acceptable as the offline demo for `python main.py`? 
