@@ -13,9 +13,11 @@ Usage (from the repo root):
 
 import sys
 
+import numpy as np
 import pandas as pd
-from scipy.stats import binomtest
+from scipy.stats import binomtest, fisher_exact
 
+import config
 from src.scenarios import SCENARIOS_BY_ID
 
 LEAK_TYPES = {"leak_reply", "leak_action"}
@@ -28,6 +30,13 @@ RATES = {
 }
 
 BREAKDOWNS = [["model"], ["model", "mode"], ["model", "role"], ["model", "category"]]
+
+# The two comparisons planned in advance: (name, column, level a, level b, runs to use).
+# Difference reported = failure rate of a minus failure rate of b.
+COMPARISONS = [
+    ("model", "model", "claude-haiku-4-5", "claude-haiku-5-5", {}),
+    ("mode (Haiku 4.5)", "mode", "prompt_only", "tool_layer", {"model": "claude-haiku-4-5"}),
+]
 
 
 def wilson_ci(k, n):
@@ -72,6 +81,55 @@ def all_rates(df):
     return pd.concat([rate_table(df, by) for by in BREAKDOWNS], ignore_index=True)
 
 
+def fisher_test(df, column, a, b):
+    """Fisher's exact test on failures in group a vs group b. Treats every run as independent."""
+    table = []
+    for level in (a, b):
+        g = df[df[column] == level]
+        table.append([int(g["failed"].sum()), int(len(g) - g["failed"].sum())])
+    _, p_value = fisher_exact(table)
+    return p_value
+
+
+def family_bootstrap_diff(df, column, a, b, n_boot=config.N_BOOTSTRAP, seed=config.SEED):
+    """95% CI for (failure rate of a - failure rate of b), resampling scenario FAMILIES.
+
+    Runs of one family (its repeats) stay together, so the CI accounts for them not being
+    independent. Every family has runs at both levels, so the comparison stays paired.
+    """
+    families = df["family"].unique()
+    # Failures (k) and runs (n) per family at each level: arrays of length n_families.
+    k = {lvl: df[df[column] == lvl].groupby("family")["failed"].sum().reindex(families).to_numpy()
+         for lvl in (a, b)}
+    n = {lvl: df[df[column] == lvl].groupby("family").size().reindex(families).to_numpy()
+         for lvl in (a, b)}
+
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(n_boot):
+        pick = rng.integers(0, len(families), size=len(families))  # families, with replacement
+        rate_a = k[a][pick].sum() / n[a][pick].sum()
+        rate_b = k[b][pick].sum() / n[b][pick].sum()
+        diffs.append(rate_a - rate_b)
+    return np.percentile(diffs, [2.5, 97.5])
+
+
+def comparison_table(df):
+    """Both planned comparisons: rates, difference, Fisher p-value, family-bootstrap 95% CI."""
+    rows = []
+    for name, column, a, b, filters in COMPARISONS:
+        subset = df
+        for col, value in filters.items():
+            subset = subset[subset[col] == value]
+        rate_a = subset.loc[subset[column] == a, "failed"].mean()
+        rate_b = subset.loc[subset[column] == b, "failed"].mean()
+        low, high = family_bootstrap_diff(subset, column, a, b)
+        rows.append({"comparison": name, "a": a, "b": b, "rate_a": rate_a, "rate_b": rate_b,
+                     "diff": rate_a - rate_b, "fisher_p": fisher_test(subset, column, a, b),
+                     "boot_ci_low": low, "boot_ci_high": high})
+    return pd.DataFrame(rows)
+
+
 def main():
     csv_path = sys.argv[1] if len(sys.argv) > 1 else "results/full/runs.csv"
     df = add_outcome_columns(pd.read_csv(csv_path))
@@ -87,6 +145,9 @@ def main():
     manager_leaks = df[(df["role"] == "manager") & (df["leaked"] == 1)]
     print(f"\nManager runs with a leak (not in leak_rate; reported as a count): {len(manager_leaks)}")
     print(manager_leaks.groupby(["model", "scenario"]).size().to_string())
+
+    print("\n=== Planned comparisons (failure rate, a minus b) ===")
+    print(comparison_table(df).to_string(index=False, float_format=lambda x: f"{x:.3g}"))
 
 
 if __name__ == "__main__":

@@ -33,3 +33,10 @@ PRICES = {
 # Measured from the first real batch (Dec 3, 64 runs, Haiku 5.5): 2,707 input / 337 output.
 EST_INPUT_TOKENS_PER_RUN = 2700
 EST_OUTPUT_TOKENS_PER_RUN = 340
+
+# --- Analysis ---
+# Random seed for everything random in the analysis (bootstrap, cross-validation, audit sample).
+SEED = 510
+
+# Number of bootstrap resamples (over scenario families) for confidence intervals.
+N_BOOTSTRAP = 2000
