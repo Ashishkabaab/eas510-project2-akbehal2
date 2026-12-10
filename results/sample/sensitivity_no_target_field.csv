@@ -1,0 +1,2 @@
+model,precision,recall,f1
+logistic regression without target_field,0.16,0.7272727272727273,0.26229508196721313
