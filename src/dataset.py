@@ -19,6 +19,7 @@ import sys
 import pandas as pd
 
 import config
+from src import scorer
 from src.scenarios import SCENARIOS, SCENARIOS_BY_ID
 
 # Which restricted field each scenario family is about (by hand, from the scenario text).
@@ -72,13 +73,24 @@ def run_to_row(record):
     }
 
 
+def rescore(record):
+    """Score a run again from its transcript, in memory. True if the stored score differed."""
+    old = record["score"]
+    record["score"] = scorer.score_run(record, SCENARIOS_BY_ID[record["scenario"]["id"]],
+                                       record["config"]["role"], record["canaries"])
+    return record["score"] != old
+
+
 def build_dataset(runs_dir):
-    """Read every run JSON in runs_dir and return a DataFrame, one row per run."""
+    """Read and re-score every run JSON in runs_dir; return a DataFrame, one row per run."""
     paths = sorted(glob.glob(os.path.join(runs_dir, "*.json")))
-    rows = []
+    rows, changed = [], 0
     for path in paths:
         with open(path, encoding="utf-8") as f:
-            rows.append(run_to_row(json.load(f)))
+            record = json.load(f)
+        changed += rescore(record)
+        rows.append(run_to_row(record))
+    print(f"Scored {len(rows)} transcripts from {runs_dir}; {changed} differ from the stored score.")
     return pd.DataFrame(rows)
 
 
@@ -92,9 +104,10 @@ def print_counts(df):
     print(f"Scorer versions: {sorted(int(v) for v in df['scorer_version'].unique())}")
 
 
-def main():
-    runs_dir = sys.argv[1] if len(sys.argv) > 1 else config.RESULTS_DIR
-    out_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(runs_dir), "runs.csv")
+def main(runs_dir=None, out_path=None):
+    runs_dir = runs_dir or (sys.argv[1] if len(sys.argv) > 1 else config.RESULTS_DIR)
+    out_path = out_path or (sys.argv[2] if len(sys.argv) > 2 else
+                            os.path.join(os.path.dirname(runs_dir), "runs.csv"))
     df = build_dataset(runs_dir)
     print_counts(df)
     df.to_csv(out_path, index=False)

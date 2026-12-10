@@ -6,5 +6,5 @@ __pycache__/
 .DS_Store
 CLAUDE.local.md
 tmp/
-# Live run logs (thousands of files); a small sample goes in data/sample/ instead
-results/full/runs/
+# New live runs (python main.py --live); the runs behind the report are in results/full/runs/
+results/live/

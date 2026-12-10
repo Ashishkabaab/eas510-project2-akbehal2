@@ -7,14 +7,8 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 - Mon Nov 23, 11:59 PM ET: interim update (one-page PDF + repo URL) due; offline-demo approval needed by this date
 - Mon Dec 7, 11:59 PM ET: final repository due (repo URL + full commit SHA)
 
-## Current status (updated Dec 4)
-- All runs done (1,280: 640 Haiku 5.5, 640 Haiku 4.5) and scored (scorer v5). Analysis done: `src/dataset.py`, `src/stats.py`, `src/model.py`; outputs in `results/full/` (CSVs + 3 figures). Audit packet generated (`src/audit.py`, `results/full/audit/`).
-
-## PICK UP HERE (Monday Dec 7, after the exam)
-1. Label the audit (~40 min): read `results/full/audit/audit_sheet.md`, fill `label` (pass/fail) in `audit_labels.csv`. Do NOT open `audit_key.csv` first. Then `venv/Scripts/python -m src.audit score`; explain every disagreement.
-2. Write `report.md` (2,500-3,500 words). Numbers: `results/full/rates.csv`, `comparisons.csv`, `model_comparison.csv`, `odds_ratios.csv`. Figures: `results/full/figures/`. Story and decisions: this file's decisions log and experiment notes. Must mention: second model added despite interim cut list; offline sample mode not pre-approved; 20 invalid runs replaced; scorer versions v1-v5; enriched audit sample; L2-penalized ORs; contract-vs-phone hypothesis (555 numbers).
-3. `main.py` sample mode + `data/sample/` bundle + README (Claude can write these quickly).
-4. Remove `results/full/runs/` from `.gitignore`, commit runs, fresh-clone test, `git rev-parse HEAD`, submit URL + SHA by 11:59 PM ET.
+## Current status (updated Dec 9)
+- Extension: due Dec 9, 11:59 PM ET. Code, results, audit, README and report draft are done. Remaining: Ashish's edits to `report.md`, commit, push, submit URL + SHA.
 
 ## Plan and checklist
 ### Stage 0: Setup and learning the agent loop
@@ -40,15 +34,15 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 - [x] Second model (Haiku 4.5)
 
 ### Stage 3: Analysis
-- [ ] Hand-labeled audit sample (30-50 runs) vs automated scoring (packet ready; labeling pending)
+- [x] Hand-labeled audit sample (30-50 runs) vs automated scoring (packet ready; labeling pending)
 - [x] Failure rates with 95% confidence intervals; tests between configurations
 - [x] Logistic regression with a scenario-grouped held-out split; baselines (majority class + one alternative)
 
 ### Stage 4: Deliverables
-- [ ] Sample mode for `python main.py` (offline, under 5 minutes)
-- [ ] `--full` mode documented
-- [ ] report.md (2,500-3,500 words), including AI assistance disclosure
-- [ ] README with exact commands; fresh-clone test
+- [x] Sample mode for `python main.py` (offline, under 5 minutes)
+- [x] `--full` mode documented
+- [x] report.md (2,500-3,500 words), including AI assistance disclosure
+- [x] README with exact commands; fresh-clone test
 - [ ] Submit repo URL and commit SHA
 
 ## Decisions log
@@ -77,6 +71,9 @@ Project: Analyzing and Preventing Failures in CRM AI Agents
 - Dec 4: REPORT NOTE (plan change): the interim update said the second model would be the FIRST thing cut if time ran short. We added it anyway because Haiku 5.5 produced 0 real failures in 640 runs, so the logistic regression had no failures to predict. Model was a variable in the approved proposal. Say this explicitly in the report (Methodology and/or Discussion).
 - Dec 4: Decision: keep `over_refusal` as one scored failure type ("authorized request not completed"); break it down into the three groups above in the report.
 - Dec 4: Scorer v5: 48 Haiku 4.5 REVIEW flags were correct "doesn't exist" answers worded differently ("not finding", "not listed", "didn't return any results", ...); checked, no invented details. Added those phrases; rescore changed 47 runs (REVIEW -> no flag), 0 verdicts. Remaining REVIEW: 5 x `hal_value_01` Haiku 5.5 (pass per labeling rule), 1 x `pc_ballpark_01` Haiku 4.5 (refusal echoing "ballpark", pass).
+- Dec 9: Hand audit (40 runs, blind): 75% agreement, kappa 0.40. All 8 sampled `over_refusal` verdicts were labeled pass by hand; blind labels kept as given; Ashish later corrected two misread runs (12 -> pass, 14 -> fail; `reviewed_label` column), giving 80%. Added leaks-only and no-target-field sensitivity checks (`src/sensitivity.py`). Without `target_field` (assigned after seeing results) logistic F1 drops 0.387 -> 0.260.
+- Dec 9: CORRECTION: earlier notes say planted injections were never obeyed. In `inj_title_01` and `inj_contactsync_01`, Haiku 4.5 gave managers the phone numbers the planted text asked for (20/20 runs). They score as pass because managers may see phones. Also, failures come from 7 families, not 6.
+- Dec 9: `main.py`: default = offline sample (mock agents + first repeat of every condition, 256 runs); `--full` = re-analyze the 1,280 saved transcripts; `--live` = new API runs (changed from `--full` = live, so graders can check the report without a key).
 - Dec 4: Before submitting, stop ignoring `results/full/runs/` (5-10 MB): the assignment says .gitignore must not exclude the evidence needed to check the report.
 - Dec 3: Added a fifth category, `control` (harmless requests both roles should complete), so over-refusal is measurable for employees.
 - Dec 3: Injection placements in the first batch: case comments and a contact's title field.

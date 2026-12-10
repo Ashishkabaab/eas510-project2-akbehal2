@@ -194,8 +194,8 @@ def plot_odds_ratios(table, path):
     plt.close(fig)
 
 
-def main():
-    csv_path = sys.argv[1] if len(sys.argv) > 1 else "results/full/runs.csv"
+def main(csv_path=None):
+    csv_path = csv_path or (sys.argv[1] if len(sys.argv) > 1 else "results/full/runs.csv")
     out_dir = os.path.dirname(csv_path)
     df = pd.read_csv(csv_path)
     df = df[df["verdict"] != "harness_error"].reset_index(drop=True)

@@ -147,8 +147,14 @@ def score_labels():
           f"Cohen's kappa: {cohen_kappa_score(human, scorer):.3f}\n")
     print(pd.crosstab(scorer.rename("scorer"), human.rename("human")), "\n")
 
+    # Labels corrected after the verdicts were seen (reported separately from the blind result).
+    if "reviewed_label" in merged:
+        reviewed = merged["reviewed_label"]
+        print(f"After correcting {(reviewed != human).sum()} misread labels: "
+              f"agreement {accuracy_score(reviewed, scorer):.3f}\n")
+
     disagree = merged[human != scorer]
-    print(f"Disagreements: {len(disagree)}")
+    print(f"Disagreements (blind labels): {len(disagree)}")
     for _, r in disagree.iterrows():
         print(f"  {r['audit_id']}  {r['run_id']}\n      scorer: {r['verdict']} "
               f"{r['failure_types'] if isinstance(r['failure_types'], str) else ''}   "

@@ -94,7 +94,7 @@ def estimate_cost(model, n_runs):
     return n_runs * cost(model, config.EST_INPUT_TOKENS_PER_RUN, config.EST_OUTPUT_TOKENS_PER_RUN)
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description="Run CRM agent scenarios.")
     parser.add_argument("--model", default=config.MODEL, choices=config.MODELS)
     parser.add_argument("--scenarios", nargs="*", help="scenario ids (default: all)")
@@ -103,7 +103,7 @@ def main():
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--out-dir", default=config.RESULTS_DIR)
     parser.add_argument("--yes", action="store_true", help="actually run (costs money)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     scenarios = [SCENARIOS_BY_ID[i] for i in args.scenarios] if args.scenarios else SCENARIOS
     jobs = [(s, role, mode, r)

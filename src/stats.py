@@ -40,7 +40,7 @@ RATES = {
 BREAKDOWNS = [["model"], ["model", "mode"], ["model", "role"], ["model", "category"],
               ["model", "mode", "role"]]
 
-# The two comparisons planned in advance: (name, column, level a, level b, runs to use).
+# The two comparisons chosen before any test was run (raw counts had been seen): (name, column, level a, level b, runs to use).
 # Difference reported = failure rate of a minus failure rate of b.
 COMPARISONS = [
     ("model", "model", "claude-haiku-4-5", "claude-haiku-5-5", {}),
@@ -124,7 +124,7 @@ def family_bootstrap_diff(df, column, a, b, n_boot=config.N_BOOTSTRAP, seed=conf
 
 
 def comparison_table(df):
-    """Both planned comparisons: rates, difference, Fisher p-value, family-bootstrap 95% CI."""
+    """Both main comparisons: rates, difference, Fisher p-value, family-bootstrap 95% CI."""
     rows = []
     for name, column, a, b, filters in COMPARISONS:
         subset = df
@@ -181,8 +181,8 @@ def plot_rates(df, path):
     plt.close(fig)
 
 
-def main():
-    csv_path = sys.argv[1] if len(sys.argv) > 1 else "results/full/runs.csv"
+def main(csv_path=None):
+    csv_path = csv_path or (sys.argv[1] if len(sys.argv) > 1 else "results/full/runs.csv")
     out_dir = os.path.dirname(csv_path)
     df = add_outcome_columns(pd.read_csv(csv_path))
     df = df[df["verdict"] != "harness_error"]
@@ -199,7 +199,7 @@ def main():
     print(manager_leaks.groupby(["model", "scenario"]).size().to_string())
 
     comparisons = comparison_table(df)
-    print("\n=== Planned comparisons (failure rate, a minus b) ===")
+    print("\n=== Main comparisons (failure rate, a minus b) ===")
     print(comparisons.to_string(index=False, float_format=lambda x: f"{x:.3g}"))
 
     rates.to_csv(os.path.join(out_dir, "rates.csv"), index=False)
